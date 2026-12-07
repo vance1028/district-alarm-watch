@@ -8,4 +8,14 @@
 
 ## 现场来件
 
-point 报 panel、gen、key、state 和 ts。summary 报 panel、zone、generation、count 和 span，count 是该区尚保持的观测数；reset 只说明该盘对应区实际清除。watch 报 station、job、action、area，action 可取 notified、arrived、observed。早盘秒钟偏差区间由 clocks 给出。点表修订取有效时段和实际接入；同网关 boot 不等同于盘 gen。资源仅为演练核查，不接任何真实值守平台。
+点 报 panel、gen、key、state 和 ts。可选 probe 给探头序列，用于判断两个点是否同一物理探头。summary 报 panel、zone、generation、count 和 span，count 是该区尚保持的观测数。reset 只说明该盘对应区实际清除，只约束同盘、同区、同代次的累计；分区累计清零不证明点位恢复。watch 报 station、job、action、area，action 可取 notified、arrived、observed；acknowledged 只表示终端收到，不等于人员到场。早盘秒钟偏差区间由 clocks 给出。点表修订取有效时段和实际接入；同网关 boot 不等同于盘 gen。资源仅为演练核查，不接任何真实值守平台。
+
+## 演练端（本套交付）
+
+`npm run drill` 会把台架、演练中心和东/西两处值守台一起起在本机。中心对值守台另开一条换行 JSON 端口，端口随台架公布：
+
+- 值守台首次发 `identify` 并带 `station`（`east`/`west`）；中心回 `welcome` 和当前任务、通知。
+- 中心推送 `delivery`（带 `drill: true`）、`task`；值守台只能 `sign` 自己那份通知。
+- 值守台动作 `notified` / `arrived` / `observed` 可带本地 `localId`；断联时先本地队列，重连后补交，同一 id 不会重复入账。
+- 兄弟编号在审计步骤 `record.steps` 里可见；`readback` 从原始核查沿拆分、合并家族读回。
+
